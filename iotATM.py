@@ -16,7 +16,7 @@ from requests import Request, Session
 from requests.exceptions import ConnectionError, Timeout, TooManyRedirects
 
 #--| $$$ Settings |------------------------------------------------------------------------------------------------------------------#
-iotATMfee = 0.5            # (%) Percentage subtracted from fiat amount before conversion to iota.
+iotATMfee = 0.2            # (%) Percentage subtracted from fiat amount before conversion to iota.
 minFiat = 1                # The minimum amount of fiat currency accepted.
 maxFiat = 100              # The maximum amount of fiat currency accepted.
 txSeed = None              # Seed is read from ./txSeed.txt. Only keep small amounts on it, as this is all insanely unsafe :)
@@ -162,9 +162,9 @@ if (convertFromFiat) and ((amountFiat < minFiat) or (amountFiat > maxFiat)):
      print("Fiat amount must be between " + currency + str(minFiat) + " and " + currency + str(maxFiat) + ".")
      sys.exit(1)
 
-with open(IOTAnotePath+'/Postscript/bulkPS1', 'r') as bulkPS1file: # The first half of PS file we're building
+with open(IOTAnotePath+'/Postscript/bulkPS1', 'r') as bulkPS1file: # The first part of PS file we're building
     bulkPS1=bulkPS1file.read()
-with open(IOTAnotePath+'/Postscript/bulkPS2', 'r') as bulkPS2file: # The second half
+with open(IOTAnotePath+'/Postscript/bulkPS2', 'r') as bulkPS2file: # The last part
     bulkPS2=bulkPS2file.read()
 
 rxSeed = ''
@@ -202,12 +202,10 @@ for i in range(0, len(wordLengthArray)):
     wordLength = str(wordLengthArray[i])
     randomWord = random.choice(open(IOTAnotePath+'/Wordlists/'+wordLength+'letterwords.txt').readlines()).rstrip()
     rxSeed += randomWord
-    thefirst = (randomWord[0]).rstrip()
-    therest = (randomWord[1:wordLengthArray[i]]).rstrip()
-    script += seedFontBig
-    script += txtBegin+thefirst+txtEnd
-    script += seedFontSmall
-    script += txtBegin+therest+txtEnd
+    bigLetter = (randomWord[0]).rstrip()
+    restOfWord = (randomWord[1:wordLengthArray[i]]).rstrip()
+    script += seedFontBig+txtBegin+bigLetter+txtEnd
+    script += seedFontSmall+txtBegin+restOfWord+txtEnd
     if i == (wordsPerRow[0] - 1):
         script += '81 112.5 mm moveto'
     if i == (wordsPerRow[0] + wordsPerRow[1] - 1):
