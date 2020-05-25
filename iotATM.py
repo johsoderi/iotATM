@@ -3,9 +3,9 @@
 #title:       iotATM.py
 #description: Prints an IOTAnote and makes a transaction to the first address of the new seed.
 #author:      johsoderi
-#date:        2020-05-21
+#date:        2020-05-25
 #usage:       [chmod +x] ./iotATM.py [-i amountIota | -f paymentFilePath]
-#version:     2.0.1
+#version:     2.0.3
 
 import sys, os.path, re, random, pathlib, requests, json, iota, pyqrcode, hashlib
 from datetime import datetime
@@ -27,18 +27,18 @@ txNode = 'https://pow.iota.community:443' # You can check node health here: http
 printerName = 'star'       # The script calls "lpr -P <printer name>". I use CUPS & Ghostscript 9.21 for printing in macOS Mojave.
 
 #--| Note Design Settings |----------------------------------------------------------------------------------------------------------#
-usePrefixes = False        # [TODO!]  Prints "1234567 iota" as "1.2346 Miota", etc.
-prefixDecimals = 0         # [TODO!]  Number of decimal places when using prefixes.
-showFiatValue = True       # Shows "Currently valued at ~ <CUR><amount>" below the iota amount.
-serialHashLength = 27      # Length of the sha224 hash in the serial number. Note: The hash does not add any level of security.
+usePrefixes = False        # [TODO?]  Prints "1234567 iota" as "1.23467 Miota", etc.
+prefixDecimals = 0         # [TODO?]  Number of decimal places when using prefixes.
+showFiatValue = True       # Shows "Currently valued at <currency> <amount>" below the iota amount.
+serialHashLength = 27      # Length of the sha224 hash in the serial number. Note: This hash does not add any level of security.
 serialPos = "180 0"        # Position of serial number, from bottomleft corner. "X Y".
 wordLengths = [3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 8, 9] # Word length pool for randomizing seed. Explained further down, search!
 
 #--| Receipt Design Settings |-------------------------------------------------------------------------------------------------------#
 dateTimeFormat = "%-d %b %Y %H:%M" # See Python strftime reference: https://strftime.org/
-cCurr = "USD"              # Custom Currency: If script is invoked with -i, est. value is shown on the note in this currency.
-cPaymType = "Gift"         # Custom Payment Type: If script is invoked with -i, this is shown on the receipt. 1-25 chars.
-cPaymId = "Roses are red... and such" # Custom Payment ID: If script is invoked with -i, this is shown on the receipt. 1-25 chars.
+cCurr = "USD"              # Custom Currency: If script is invoked with -i, est. value is shown on the note in this currency. 3 chars
+cPaymType = "Gift"         # Custom Payment Type: If script is invoked with -i, this is shown on the receipt. 1-25 chars
+cPaymId = "Roses are red... and such" # Custom Payment ID: If script is invoked with -i, this is shown on the receipt. 1-25 chars
 cAmountFiat = 0            # Custom Fiat Amount Paid: If script is invoked with -i, this is shown on the receipt.
 
 #--| Testing |-----------------------------------------------------------------------------------------------------------------------#
