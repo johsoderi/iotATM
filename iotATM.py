@@ -24,12 +24,12 @@ txSeed = None              # Seed is read from ./txSeed.txt. Only keep small amo
 txNode = 'https://pow.iota.community:443' # You can check node health here: https://trinity.iota.org/nodes
 
 #--| Printer Settings |--------------------------------------------------------------------------------------------------------------#
-printerName = 'star'       # The script calls "lpr -P <printer name>". I use CUPS & Ghostscript 9.21 for printing in macOS Mojave.
+printerName = 'star'       # Script calls "lpr -P <prt name> <file>". I use CUPS & Ghostscript 9.21 in macOS Mojave, print size "A4".
 
 #--| Note Design Settings |----------------------------------------------------------------------------------------------------------#
 usePrefixes = False        # [TODO!]  Prints "1234567 iota" as "1.2346 Miota", etc.
 prefixDecimals = 0         # [TODO!]  Number of decimal places when using prefixes.
-showFiatValue = True       # Shows "Currently valued at ~ <CUR><amount>" below the iota amount.
+showFiatValue = True       # Shows "Currently valued at <cur> <amount>" below the iota amount.
 serialHashLength = 27      # Length of the sha224 hash in the serial number. Note: The hash does not add any level of security.
 serialPos = "180 0"        # Position of serial number, from bottomleft corner. "X Y".
 wordLengths = [3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 8, 9] # Word length pool for randomizing seed. Explained further down, search!
@@ -37,15 +37,15 @@ wordLengths = [3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 8, 9] # Word length pool f
 #--| Receipt Design Settings |-------------------------------------------------------------------------------------------------------#
 dateTimeFormat = "%-d %b %Y %H:%M" # See Python strftime reference: https://strftime.org/
 cCurr = "USD"              # Custom Currency: If script is invoked with -i, est. value is shown on the note in this currency.
-cPaymType = "Gift"         # Custom Payment Type: If script is invoked with -i, this is shown on the receipt. 1-25 chars.
-cPaymId = "Roses are red... and such" # Custom Payment ID: If script is invoked with -i, this is shown on the receipt. 1-25 chars.
+cPaymType = "N/A"          # Custom Payment Type: If script is invoked with -i, this is shown on the receipt. 1-25 chars.
+cPaymId = "N/A"            # Custom Payment ID: If script is invoked with -i, this is shown on the receipt. 1-25 chars.
 cAmountFiat = 0            # Custom Fiat Amount Paid: If script is invoked with -i, this is shown on the receipt.
 
 #--| Testing |-----------------------------------------------------------------------------------------------------------------------#
-realizeTransaction = True  # To do the thing, or not to do the thing.
+realizeTransaction = False # To do the thing, or not to do the thing.
 printNote = True           # Guess what it does?
 printReceipt = True        # But you can't guess this one!
-cleanUp = False            # Clean up so nothing is left on disk. Good luck recovering the seed after a printer malfunction!
+cleanUp = False            # Clean up so nothing is left on disk. Good luck recovering that seed after a printer malfunction!
 
 #------------------------------------------------------------------------------------------------------------------------------------#
 
