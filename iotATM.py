@@ -19,6 +19,7 @@ from requests.exceptions import ConnectionError, Timeout, TooManyRedirects
 iotATMfee = 0.2            # (%) Percentage subtracted from fiat amount before conversion to iota.
 minFiat = 1                # The minimum amount of fiat currency accepted.
 maxFiat = 100              # The maximum amount of fiat currency accepted.
+panicPause = 30            # (S) Time between printing and transacting. Printer out of paper? Hit ctrl-c before money flies away!
 txSeed = None              # Seed is read from ./txSeed.txt. Only keep small amounts on it, as this is all insanely unsafe :)
 txNode = 'https://pow.iota.community:443' # You can check node health here: https://trinity.iota.org/nodes
 
@@ -41,7 +42,7 @@ cPaymId = "Roses are red... and such" # Custom Payment ID: If script is invoked 
 cAmountFiat = 0            # Custom Fiat Amount Paid: If script is invoked with -i, this is shown on the receipt.
 
 #--| Testing |-----------------------------------------------------------------------------------------------------------------------#
-realizeTransaction = False # To do the thing, or not to do the thing.
+realizeTransaction = True  # To do the thing, or not to do the thing.
 printNote = True           # Guess what it does?
 printReceipt = True        # But you can't guess this one!
 cleanUp = False            # Clean up so nothing is left on disk. Good luck recovering the seed after a printer malfunction!
@@ -204,6 +205,7 @@ def plotChart(currency, char, font, fontSize, Hpos, Vpos, lineSpacing, charSpaci
             Vpos -= lineSpacing
     except (ConnectionError, Timeout, TooManyRedirects) as e:
         print(e)
+        plotScript = "" # Just skip on error, it's not vital.
     return plotScript
 
 miotaRate = getMiotaRate(currency)
@@ -388,6 +390,8 @@ if printReceipt:
 if printNote:
     print(ts('t'), "Printing note ...")
     call(['lpr -P ' + printerName + ' ' + IOTAnotePath + '/Rendered/IOTAnote.ps'], shell=True)
+
+sleep(panicPause) # Time to cancel if something goes wrong with the print
 
 if realizeTransaction:
     txApi = iota.Iota(adapter=txNode, seed=txSeed)
