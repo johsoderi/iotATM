@@ -51,7 +51,7 @@ I recommend you set up a virtual environment for iotATM and install the dependen
 
 [^1]: See [payment_example.txt](payment_example.txt)
 
-Want to play around with iotATM/pyota, but don't have any iota tokens? Head on over to https://faucet.tanglebay.org/ and ask nicely (by pressing a button).
+<br/>Want to play around with iotATM/pyota, but don't have any iota tokens? Head on over to https://faucet.tanglebay.org/ and ask nicely (by pressing a button).
 <br/><br/><br/>
 _**WARNING:** Please understand that this script isn't very secure, so don't use it with any substantial amount of iota or you might lose it!
 For starters, it requires you to have an iota holding seed in plain text, in a file readable by the script....<br/>
