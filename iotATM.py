@@ -31,7 +31,7 @@ prefixDecimals = 0         # [TODO!]  Number of decimal places when using prefix
 showFiatValue = True       # Shows "Currently valued at ~ <CUR><amount>" below the iota amount.
 serialHashLength = 27      # Length of the sha224 hash in the serial number. Note: The hash does not add any level of security.
 serialPos = "180 0"        # Position of serial number, from bottomleft corner. "X Y".
-wordLengths = [3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 8, 9] # Word length pool for randomizing RX Seed. Explained on line 174!
+wordLengths = [3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 8, 9] # Word length pool for randomizing RX Seed. Explained on line 181!
 
 #--| Receipt Design Settings |-------------------------------------------------------------------------------------------------------#
 dateTimeFormat = "%-d %b %Y %H:%M" # See Python strftime reference: https://strftime.org/
