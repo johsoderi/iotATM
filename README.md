@@ -9,11 +9,12 @@ Tested on Python 3.7.0 in macOS Mojave (10.14.6) with CUPS and Ghostscript 9.21.
 ## What it does
 
 The script does the following, basically:
-- Loads a seed containing iota tokens (the "bank").
-- Picks random words from a few wordlists (containing a total of 117781 words) to form a seed of 81 trytes (characters).
-- Makes a QR code out of the seed and puts them both in a PostScript file.
-- Transfers a given amount of iota tokens from the "bank" seed to the first address of the new seed, using Pyota.
+- Loads a TX seed containing iota tokens (the "bank").
+- Picks random words from a few wordlists (containing a total of 117781 words) to form an RX seed of 81 trytes (characters).
+- Makes a QR code out of the RX seed and puts them (both QR and plain text) in a printable PostScript file.
 - Prints the note along with a receipt containing information about the transaction, link to the address in the tangle and a little graph.
+- Transfers a given amount of iota tokens from the "bank" seed to the first address of the RX seed, using Pyota.
+
 
 ## Installation
 
