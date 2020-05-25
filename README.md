@@ -4,6 +4,8 @@ iotATM is a paper wallet dispenser for the crypto-currency Iota, written in Pyth
 
 Tested on Python 3.7.0 in macOS Mojave (10.14.6) with CUPS and Ghostscript 9.21.
 
+![example result](result.jpg)
+
 ## What it does
 
 The script does the following, basically:
