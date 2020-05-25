@@ -31,17 +31,17 @@ prefixDecimals = 0         # [TODO!]  Number of decimal places when using prefix
 showFiatValue = True       # Shows "Currently valued at ~ <CUR><amount>" below the iota amount.
 serialHashLength = 27      # Length of the sha224 hash in the serial number. Note: The hash does not add any level of security.
 serialPos = "180 0"        # Position of serial number, from bottomleft corner. "X Y".
-wordLengths = [3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 8, 9] # Word length pool for randomizing RX Seed. Explained on line 181!
+wordLengths = [3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 8, 9] # Word length pool for randomizing seed. Explained further down, search!
 
 #--| Receipt Design Settings |-------------------------------------------------------------------------------------------------------#
 dateTimeFormat = "%-d %b %Y %H:%M" # See Python strftime reference: https://strftime.org/
-cCurr = "USD"                      # Custom Currency: If script is invoked with -i, est. value is shown on the note in this currency.
-cPaymType = "Gift"                 # Custom Payment Type: If script is invoked with -i, this is shown on the receipt.
-cPaymId = "Happy b-day buddy!"     # Custom Payment ID: If script is invoked with -i, this is shown on the receipt.
-cAmountFiat = 0                    # Custom Fiat Amount Paid: If script is invoked with -i, this is shown on the receipt.
+cCurr = "USD"              # Custom Currency: If script is invoked with -i, est. value is shown on the note in this currency.
+cPaymType = "Gift"         # Custom Payment Type: If script is invoked with -i, this is shown on the receipt. 1-25 chars.
+cPaymId = "Roses are red... and such" # Custom Payment ID: If script is invoked with -i, this is shown on the receipt. 1-25 chars.
+cAmountFiat = 0            # Custom Fiat Amount Paid: If script is invoked with -i, this is shown on the receipt.
 
 #--| Testing |-----------------------------------------------------------------------------------------------------------------------#
-realizeTransaction = True  # To do the thing, or not to do the thing.
+realizeTransaction = False # To do the thing, or not to do the thing.
 printNote = True           # Guess what it does?
 printReceipt = True        # But you can't guess this one!
 cleanUp = False            # Clean up so nothing is left on disk. Good luck recovering the seed after a printer malfunction!
@@ -64,9 +64,6 @@ try: # Check for txSeed.txt (the seed holding the iota to be dispensed)
 except:
     print("No txSeed.txt present!")
     sys.exit(1)
-
-if (args[0] == "python") or (args[0] == "python3"):
-    args.pop(0)
 
 numArgs = len(args)
 if (numArgs != 3):
@@ -153,115 +150,6 @@ def createQR(char, font, fontSize, Hpos, Vpos, lineSpacing, charSpacing, data, e
         Vpos -= lineSpacing
     return qrScript
 
-miotaRate = getMiotaRate(currency)
-
-if (convertFromFiat):
-    amountIota = convertFiatToIota(amountFiat, miotaRate)
-
-if (convertFromFiat) and ((amountFiat < minFiat) or (amountFiat > maxFiat)):
-     print("Fiat amount must be between " + currency + str(minFiat) + " and " + currency + str(maxFiat) + ".")
-     sys.exit(1)
-
-with open(IOTAnotePath+'/Postscript/bulkPS1', 'r') as bulkPS1file: # The first part of PS file we're building
-    bulkPS1=bulkPS1file.read()
-with open(IOTAnotePath+'/Postscript/bulkPS2', 'r') as bulkPS2file: # The last part
-    bulkPS2=bulkPS2file.read()
-
-rxSeed = ''
-script = bulkPS1 # Start filling up the postscript with the first half of the default code
-script += '/mm {360 mul 127 div} def\n 81 121.5 mm moveto' # Set the length unit to mm (not 1/72 inch)
-seedFontBig = '/Courier\n29 selectfont\n'
-seedFontSmall = '/Courier\n24 selectfont\n'
-amountFont = '/Courier\n50 selectfont\n'
-valueFont = '/Courier\n21.5 selectfont\n'
-serialFont = '/Courier\n10 selectfont\n ' + serialPos + ' mm moveto\n'
-txtBegin = '('
-txtEnd = ') show\n'
-
-# For the seed, we want random length words, but exactly 27 characters on each of the 3 lines.
-# Medium length words are preferred over short and long words, so they appear several times in the list
-# of available word lengths.
-wordLengthArray=[]
-wordsPerRow = [1, 1, 1]
-for rowNumber in range(0,3):
-    row=[11] # The first value is always 11 to begin with. If the row gets more than 27 chars,
-             # the excess will be substracted from this. Words from this list and the 10-letter
-             # one will only be used if the sum of a row is 27 or 28 characters initially.
-    while sum(row) < 27:
-        row.append(random.choice(wordLengths))
-        wordLengthArray.append(row[-1])
-        wordsPerRow[rowNumber] += 1
-    row[0]-=(sum(row)-27) # subtract any excess.
-    wordLengthArray.append(row[0])
-if sum(wordLengthArray) is not 81:
-    print("Something went wrong.")
-    sys.exit(1)
-
-# Get words from the lists and add them to the PS:
-for i in range(0, len(wordLengthArray)):
-    wordLength = str(wordLengthArray[i])
-    randomWord = random.choice(open(IOTAnotePath+'/Wordlists/'+wordLength+'letterwords.txt').readlines()).rstrip()
-    rxSeed += randomWord
-    bigLetter = (randomWord[0]).rstrip()
-    restOfWord = (randomWord[1:wordLengthArray[i]]).rstrip()
-    script += seedFontBig+txtBegin+bigLetter+txtEnd
-    script += seedFontSmall+txtBegin+restOfWord+txtEnd
-    if i == (wordsPerRow[0] - 1):
-        script += '81 112.5 mm moveto'
-    if i == (wordsPerRow[0] + wordsPerRow[1] - 1):
-        script += '81 103.5 mm moveto'
-
-# Add postscript for the amount:
-amountStr = str(amountIota) + " iota"
-#amountChars = len(amountStr)
-amountHorPos = ((15 - len(amountStr)) * 15.11) + 60 # Centering the amount
-amountPos = str(amountHorPos) + " 150 mm moveto\n"
-script += amountFont+amountPos+txtBegin+amountStr+txtEnd
-
-# Add postscript for fiat value (if showFiatValue == True):
-if showFiatValue:
-    value = float(getCurrentValue(amountIota, miotaRate, 3))
-    value = str(f'{value:.3f}') # Force 3 decimal places
-    valueStr = "(Currently valued at ~" + currency + value + ")"
-    #valueChars = len(valueStr)
-    valueHorPos = ( (37 - len(valueStr)) * 5.67) + 50 # Center the text
-    valuePos = str(valueHorPos) + " 137 mm moveto\n"
-    script += valueFont+valuePos+txtBegin+valueStr+txtEnd
-
-# Create text based QR for seed:
-script += createQR(char=".",
-                   font="Courier",
-                   fontSize=23.85,
-                   Hpos=103,
-                   Vpos=84.15,
-                   lineSpacing=1.44,
-                   charSpacing=-10,
-                   data=rxSeed,
-                   error='M',
-                   version=6)
-
-# Generate the first address from receiving seed:
-rxApi = iota.Iota(adapter='https://pow.iota.community:443', seed=rxSeed)
-response = (rxApi.get_new_addresses(index=0, count=1))
-addr = (response['addresses'][0])
-addrWithChecksum = (addr + (iota.Address(addr)._generate_checksum()[0:9]))
-address = str(addrWithChecksum)
-addrUrl = "https://utils.iota.org/address/" + address
-shortUrl = (requests.get('http://qr.ax/api/create-url/'+addrUrl)).content.decode()
-# qr.ax is another project of mine, it can be used for URL shortening.
-
-# Add the serial number down at the bottom:
-serialParts = str(amountIota) + ts('d') + address
-serialHash = hashlib.sha224(serialParts.encode('utf-8')).hexdigest().upper()
-serial = ts('d') + str(serialHash)[0:serialHashLength]
-script += serialFont+txtBegin+serial+txtEnd
-
-# Finally, add the rest of the Postscript and save the file:
-script += bulkPS2
-PSfile = open(IOTAnotePath+'/Rendered/IOTAnote.ps', 'w')
-PSfile.write(script)
-PSfile.close()
-
 def plotChart(currency, char, font, fontSize, Hpos, Vpos, lineSpacing, charSpacing):
     "Hits the CoinGecko API for a list of the 100 latest iota prices in a given currency, then plots it."
     exchangeUrl = "https://api.coingecko.com/api/v3/coins/iota/market_chart?vs_currency="+currency+"&days=100"
@@ -317,6 +205,116 @@ def plotChart(currency, char, font, fontSize, Hpos, Vpos, lineSpacing, charSpaci
     except (ConnectionError, Timeout, TooManyRedirects) as e:
         print(e)
     return plotScript
+
+miotaRate = getMiotaRate(currency)
+
+if (convertFromFiat):
+    amountIota = convertFiatToIota(amountFiat, miotaRate)
+
+if (convertFromFiat) and ((amountFiat < minFiat) or (amountFiat > maxFiat)):
+     print("Fiat amount must be between " + currency + str(minFiat) + " and " + currency + str(maxFiat) + ".")
+     sys.exit(1)
+
+with open(IOTAnotePath+'/Postscript/bulkPS1', 'r') as bulkPS1file: # The first part of PS file we're building
+    bulkPS1=bulkPS1file.read()
+with open(IOTAnotePath+'/Postscript/bulkPS2', 'r') as bulkPS2file: # The last part
+    bulkPS2=bulkPS2file.read()
+
+rxSeed = ''
+script = bulkPS1 # Start filling up the postscript with the first half of the default code
+script += '/mm {360 mul 127 div} def\n 81 121.5 mm moveto' # Set the length unit to mm (not 1/72 inch)
+seedFontBig = '/Courier\n29 selectfont\n'
+seedFontSmall = '/Courier\n24 selectfont\n'
+amountFont = '/Courier\n50 selectfont\n'
+valueFont = '/Times-BoldItalic\n26 selectfont\n'
+serialFont = '/Courier\n10 selectfont\n ' + serialPos + ' mm moveto\n'
+txtBegin = '('
+txtEnd = ') show\n'
+
+# For the seed, we want random length words, but exactly 27 characters on each of the 3 lines.
+# Medium length words are preferred over short and long words, so they appear several times in the list
+# of available word lengths.
+wordLengthArray=[]
+wordsPerRow = [1, 1, 1]
+for rowNumber in range(0,3):
+    row=[11] # The first value is always 11 to begin with. If the row gets more than 27 chars,
+             # the excess will be substracted from this. Words from this list and the 10-letter
+             # one will only be used if the sum of a row is 27 or 28 characters initially.
+    while sum(row) < 27:
+        row.append(random.choice(wordLengths))
+        wordLengthArray.append(row[-1])
+        wordsPerRow[rowNumber] += 1
+    row[0]-=(sum(row)-27) # subtract any excess.
+    wordLengthArray.append(row[0])
+if sum(wordLengthArray) is not 81:
+    print("Something went wrong.")
+    sys.exit(1)
+
+# Get words from the lists and add them to the PS:
+for i in range(0, len(wordLengthArray)):
+    wordLength = str(wordLengthArray[i])
+    randomWord = random.choice(open(IOTAnotePath+'/Wordlists/'+wordLength+'letterwords.txt').readlines()).rstrip()
+    rxSeed += randomWord
+    bigLetter = (randomWord[0]).rstrip()
+    restOfWord = (randomWord[1:wordLengthArray[i]]).rstrip()
+    script += seedFontBig+txtBegin+bigLetter+txtEnd
+    script += seedFontSmall+txtBegin+restOfWord+txtEnd
+    if i == (wordsPerRow[0] - 1):
+        script += '81 112.5 mm moveto'
+    if i == (wordsPerRow[0] + wordsPerRow[1] - 1):
+        script += '81 103.5 mm moveto'
+
+# Add postscript for the amount:
+amountStr = str(amountIota) + " iota"
+amountHorPos = ((15 - len(amountStr)) * 15.11) + 60 # Centering the amount
+amountPos = str(amountHorPos) + " 150 mm moveto\n"
+script += amountFont+amountPos+txtBegin+amountStr+txtEnd
+
+# Add postscript for fiat value (if showFiatValue == True):
+if showFiatValue:
+    value = float(getCurrentValue(amountIota, miotaRate, 3))
+    value = str(f'{value:.3f}') # Force 3 decimal places
+    valueStr = "Currently valued at " + currency + " " + value
+#    valueHorPos = ( (37 - len(valueStr)) * 5.67) + 50 # Center the text
+    valueHorPos = ( (37 - len(valueStr)) * 4.8) + 80 # Center the text
+
+
+    valuePos = str(valueHorPos) + " 137 mm moveto\n"
+    script += valueFont+valuePos+txtBegin+valueStr+txtEnd
+
+# Create text based QR for seed:
+script += createQR(char=".",
+                   font="Courier",
+                   fontSize=23.85,
+                   Hpos=103,
+                   Vpos=84.15,
+                   lineSpacing=1.44,
+                   charSpacing=-10,
+                   data=rxSeed,
+                   error='M',
+                   version=6)
+
+# Generate the first address from receiving seed:
+rxApi = iota.Iota(adapter='https://pow.iota.community:443', seed=rxSeed)
+response = (rxApi.get_new_addresses(index=0, count=1))
+addr = (response['addresses'][0])
+addrWithChecksum = (addr + (iota.Address(addr)._generate_checksum()[0:9]))
+address = str(addrWithChecksum)
+addrUrl = "https://utils.iota.org/address/" + address
+shortUrl = (requests.get('http://qr.ax/api/create-url/'+addrUrl)).content.decode()
+# qr.ax is another project of mine, it can be used for URL shortening.
+
+# Add the serial number down at the bottom:
+serialParts = str(amountIota) + ts('d') + address
+serialHash = hashlib.sha224(serialParts.encode('utf-8')).hexdigest().upper()
+serial = ts('d') + str(serialHash)[0:serialHashLength]
+script += serialFont+txtBegin+serial+txtEnd
+
+# Finally, add the rest of the Postscript and save the file:
+script += bulkPS2
+PSfile = open(IOTAnotePath+'/Rendered/IOTAnote.ps', 'w')
+PSfile.write(script)
+PSfile.close()
 
 feeInFiat = (float(amountFiat) * (iotATMfee/100))
 feeInFiatStr = str(f'{feeInFiat:.2f}')
@@ -377,9 +375,11 @@ print("         Amount: " + str(amountIota) + " iota")
 print("         Serial number: " + str(serial))
 print("         Receiving address: " + str(address))
 print("         Node: " + txNode)
-print(ts('t'), "Check transaction status in the world wide web: " + shortUrl) # Triggered? :D Well I mean..
-# Since the inventor says "in the web", who would I be to perpetuate this "on" nonsense? Makes more sense too, IMO!
-# Source: https://www.reddit.com/r/IAmA/comments/2091d4/i_am_tim_bernerslee_i_invented_the_www_25_years/cg0y2sm/
+print(ts('t'), "Check transaction status in the world wide web: " + shortUrl) # Triggered? :D
+# Well I mean... If the inventor says "in the web", who would I be to perpetuate this "on" crap?
+# Makes more sense too! Ever heard of a spider on a web? In > On. Thoughts? Add an issue!
+# Source:
+# https://www.reddit.com/r/IAmA/comments/2091d4/i_am_tim_bernerslee_i_invented_the_www_25_years/cg0y2sm/
 
 if printReceipt:
     print(ts('t'), "Printing receipt ...")
