@@ -16,10 +16,10 @@ from requests import Request, Session
 from requests.exceptions import ConnectionError, Timeout, TooManyRedirects
 
 #--| $$$ Settings |--------------------------------------------------------------------------------------------------------------#
-iotATMfee = 0.5                 # (%) Percentage subtracted from fiat amount before conversion to iota.
-minFiat = 1                     # The minimum amount of fiat currency accepted.
-maxFiat = 100                   # The maximum amount of fiat currency accepted.
-txSeed = None                   # Seed is read from ./txSeed.txt. Only keep small amounts on it, this is all insanely unsafe :)
+iotATMfee = 0.5            # (%) Percentage subtracted from fiat amount before conversion to iota.
+minFiat = 1                # The minimum amount of fiat currency accepted.
+maxFiat = 100              # The maximum amount of fiat currency accepted.
+txSeed = None              # Seed is read from ./txSeed.txt. Only keep small amounts on it, as this is all insanely unsafe :)
 txNode = 'https://pow.iota.community:443' # You can check node health here: https://trinity.iota.org/nodes
 #--| Printer Settings |----------------------------------------------------------------------------------------------------------#
 printerName = 'star'       # The script calls "lpr -P <printer name>". I use CUPS & Ghostscript 9.21 for printing in macOS Mojave.
@@ -181,7 +181,7 @@ wordsPerRow = [1, 1, 1]
 for rowNumber in range(0,3):
     row=[11] # The first value is always 11 to begin with. If the row gets more than 27 chars,
              # the excess will be substracted from this. Words from this list and the 10-letter
-             # one will only be used if the sum of a row is 27 resp. 28 characters initially.
+             # one will only be used if the sum of a row is 27 or 28 characters initially.
     while sum(row) < 27:
         row.append(random.choice(wordLengths))
         wordLengthArray.append(row[-1])
