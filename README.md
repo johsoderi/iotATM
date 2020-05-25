@@ -14,11 +14,11 @@ The script does the following, basically:
 To set up a virtual environment for iotATM and install all the dependencies inside it, follow these steps:
 1. ```$ git clone https://gitlab.com/johsoderi/iotatm.git``` Clone this repository.
 2. ```$ cd iotatm``` cd into the new directory.
-3. ```$ python3 -m venv iotATMvenv``` Create a virtual environment called 'iotATMvenv'.
-4. ```$ . iotATMvenv/bin/activate``` Activate the venv. Anything you 'pip install' when it's activated will end up in the 'iotATMvenv' folder.
-5. ```$ pip install -r requirements.txt``` Install the dependencies in the venv.
+3. ```$ python3 -m venv iotATMvenv``` Create a virtual environment called 'iotATMvenv' (or whatever you like). A folder with the name is created.
+4. ```$ . iotATMvenv/bin/activate``` Activate the venv. Anything you 'pip install' while it's active will end up in the 'iotATMvenv' folder.
+5. ```$ pip install -r requirements.txt``` Install the dependencies inside the venv.
 
-This way you don't have to clutter your main Python install with a bunch of modules you might never use again, but can simply delete 'iotATMvenv'.
+This way you don't have to clutter your main Python install with a bunch of modules you might never use again, just delete 'iotATMvenv' when you're done.
 
 To make the script executable:
 ```$ chmod +x iotATM.py```

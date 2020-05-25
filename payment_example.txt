@@ -1,4 +1,4 @@
 PaymentType: Coin slot
-Currency: USD
-FiatPaid: 10
+Currency: SEK
+FiatPaid: 1
 PaymentId: N/A

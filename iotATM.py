@@ -41,9 +41,9 @@ cPaymId = "Happy b-day buddy!"     # Custom Payment ID: If script is invoked wit
 cAmountFiat = 0                    # Custom Fiat Amount Paid: If script is invoked with -i, this is shown on the receipt.
 
 #--| Testing |-----------------------------------------------------------------------------------------------------------------------#
-realizeTransaction = False # To do the thing, or not to do the thing.
-printNote = False          # Guess what it does?
-printReceipt = False       # But you can't guess this one!
+realizeTransaction = True  # To do the thing, or not to do the thing.
+printNote = True           # Guess what it does?
+printReceipt = True        # But you can't guess this one!
 cleanUp = False            # Clean up so nothing is left on disk. Good luck recovering the seed after a printer malfunction!
 
 #------------------------------------------------------------------------------------------------------------------------------------#
@@ -213,20 +213,20 @@ for i in range(0, len(wordLengthArray)):
 
 # Add postscript for the amount:
 amountStr = str(amountIota) + " iota"
-amountChars = len(amountStr)
-hor = ((15 - amountChars) * 15.11) + 60 # Centering the amount
-posAmount = str(hor) + " 150 mm moveto\n"
-script += amountFont+posAmount+txtBegin+amountStr+txtEnd
+#amountChars = len(amountStr)
+amountHorPos = ((15 - len(amountStr)) * 15.11) + 60 # Centering the amount
+amountPos = str(amountHorPos) + " 150 mm moveto\n"
+script += amountFont+amountPos+txtBegin+amountStr+txtEnd
 
 # Add postscript for fiat value (if showFiatValue == True):
 if showFiatValue:
     value = float(getCurrentValue(amountIota, miotaRate, 3))
     value = str(f'{value:.3f}') # Force 3 decimal places
     valueStr = "(Currently valued at ~" + currency + value + ")"
-    valueChars = len(valueStr)
-    horValue = ( (37 - valueChars) * 5.67) + 50 # Center the text
-    posValue = str(horValue) + " 137 mm moveto\n"
-    script += valueFont+posValue+txtBegin+valueStr+txtEnd
+    #valueChars = len(valueStr)
+    valueHorPos = ( (37 - len(valueStr)) * 5.67) + 50 # Center the text
+    valuePos = str(valueHorPos) + " 137 mm moveto\n"
+    script += valueFont+valuePos+txtBegin+valueStr+txtEnd
 
 # Create text based QR for seed:
 script += createQR(char=".",
