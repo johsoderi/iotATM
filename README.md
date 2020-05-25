@@ -43,16 +43,21 @@ I recommend you set up a virtual environment for iotATM and install the dependen
 6. Make the script executable.
 
 ```$ chmod +x iotATM.py```
-<br/><br/><br/>You can now call the script in two ways:
+
+7. Put a seed holding a few iota in txSeed.txt [^1]
+
+[^1]: Want to play around with iotATM/pyota, but don't have any iota tokens? Head on over to https://faucet.tanglebay.org/ and ask nicely (by pressing a button).
+
+<br/>You can now call the script in two ways:
 
 ```./iotATM.py -i <iota amount>``` Print a note with the given amount of iota, populate the receipt with info from the settings inside the script and make the transaction.
 
-```./iotATM.py -f <path to file>``` Read payment info from a file[^1], subtract an optional fee, convert from given currency to iota using CoinGecko's API, print and make the transaction.
+```./iotATM.py -f <path to file>``` Read payment info from a file[^2], subtract an optional fee, convert from given currency to iota using CoinGecko's API, print and make the transaction.
 
-[^1]: See [payment_example.txt](payment_example.txt)
+[^2]: See [payment_example.txt](payment_example.txt)
 
-<br/>Want to play around with iotATM/pyota, but don't have any iota tokens? Head on over to https://faucet.tanglebay.org/ and ask nicely (by pressing a button).
-<br/><br/><br/>
+
+<br/><br/>
 _**WARNING:** Please understand that this script isn't very secure, so don't use it with any substantial amount of iota or you might lose it!
 For starters, it requires you to have an iota holding seed in plain text, in a file readable by the script....<br/>
 I'm not yet knowledgeable enough to really make this safe for real-life applications, and the script is (in its current form) intended only for handing out symbolic amounts at conventions/makerspaces as a gimmick._<br/><br/>
