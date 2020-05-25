@@ -29,7 +29,7 @@ You can then call the script in two ways:
 
 ```./iotATM.py -f <path to file>``` Read payment info from a file[^1], subtract an optional fee, convert from given currency to iota using CoinGecko's API, and print.
 
-[^1]: See "payment_example.txt"
+[^1]: See [payment_example.txt](payment_example.txt)
 
 Want to play around with iotATM/pyota, but don't have any iota tokens? Head on over to https://faucet.tanglebay.org/ and ask nicely (by pressing a button).
 
