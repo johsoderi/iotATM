@@ -1,0 +1,4 @@
+PaymentType: Coin slot
+Currency: USD
+FiatPaid: 10
+PaymentId: N/A
