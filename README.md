@@ -37,7 +37,7 @@ I recommend you set up a virtual environment for iotATM and install the dependen
 
 ```$ pip install -r requirements.txt``` 
 
-6. Make the script executable
+6. Make the script executable.
 
 ```$ chmod +x iotATM.py```
 <br/><br/><br/>You can now call the script in two ways:
