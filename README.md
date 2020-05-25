@@ -35,4 +35,4 @@ Want to play around with iotATM/pyota, but don't have any iota tokens? Head on o
 
 _**WARNING:** Please understand that this script is very insecure, so don't use it with any substantial amount of iota or you might lose it!
 For starters, it requires you to have an iota holding seed in plain text, in a file readable by the script.
-I'm not yet knowledgeable enough to really make this safe for real-life applications, and the script is (in its current form) intended only for handing out small amounts at conventions/makerspaces as a gimmick._
+I'm not yet knowledgeable enough to really make this safe for real-life applications, and the script is (in its current form) intended only for handing out symbolic amounts at conventions/makerspaces as a gimmick._
