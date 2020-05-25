@@ -15,12 +15,12 @@ To set up a virtual environment for iotATM and install all the dependencies insi
 1. ```$ git clone https://gitlab.com/johsoderi/iotatm.git``` Clone this repository.
 2. ```$ cd iotatm``` cd into the new directory.
 3. ```$ python3 -m venv iotATMvenv``` Create a virtual environment called 'iotATMvenv'.
-4. ```$ . /iotATMvenv/bin/activate``` Activate the venv. Anything you 'pip install' when it's activated will end up in the 'iotATMvenv' folder.
+4. ```$ . iotATMvenv/bin/activate``` Activate the venv. Anything you 'pip install' when it's activated will end up in the 'iotATMvenv' folder.
 5. ```$ pip install -r requirements.txt``` Install the dependencies in the venv.
 
 This way you don't have to clutter your main Python install with a bunch of modules you might never use again, but can simply delete 'iotATMvenv'.
 
-To make the script executable: 
+To make the script executable:
 ```$ chmod +x iotATM.py```
 
 You can then call the script in two ways:

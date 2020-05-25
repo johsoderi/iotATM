@@ -15,37 +15,42 @@ from iota.crypto.types import Seed
 from requests import Request, Session
 from requests.exceptions import ConnectionError, Timeout, TooManyRedirects
 
-#--| $$$ Settings |--------------------------------------------------------------------------------------------------------------#
+#--| $$$ Settings |------------------------------------------------------------------------------------------------------------------#
 iotATMfee = 0.5            # (%) Percentage subtracted from fiat amount before conversion to iota.
 minFiat = 1                # The minimum amount of fiat currency accepted.
 maxFiat = 100              # The maximum amount of fiat currency accepted.
 txSeed = None              # Seed is read from ./txSeed.txt. Only keep small amounts on it, as this is all insanely unsafe :)
 txNode = 'https://pow.iota.community:443' # You can check node health here: https://trinity.iota.org/nodes
-#--| Printer Settings |----------------------------------------------------------------------------------------------------------#
+
+#--| Printer Settings |--------------------------------------------------------------------------------------------------------------#
 printerName = 'star'       # The script calls "lpr -P <printer name>". I use CUPS & Ghostscript 9.21 for printing in macOS Mojave.
-#--| Note Design Settings |------------------------------------------------------------------------------------------------------#
+
+#--| Note Design Settings |----------------------------------------------------------------------------------------------------------#
 usePrefixes = False        # [TODO!]  Prints "1234567 iota" as "1.2346 Miota", etc.
 prefixDecimals = 0         # [TODO!]  Number of decimal places when using prefixes.
 showFiatValue = True       # Shows "Currently valued at ~ <CUR><amount>" below the iota amount.
 serialHashLength = 27      # Length of the sha224 hash in the serial number. Note: The hash does not add any level of security.
 serialPos = "180 0"        # Position of serial number, from bottomleft corner. "X Y".
 wordLengths = [3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 8, 9] # Word length pool for randomizing RX Seed. Explained on line 174!
-#--| Receipt Design Settings |------------------------------------------------------------------------------------------------------#
+
+#--| Receipt Design Settings |-------------------------------------------------------------------------------------------------------#
 dateTimeFormat = "%-d %b %Y %H:%M" # See Python strftime reference: https://strftime.org/
 cCurr = "USD"                      # Custom Currency: If script is invoked with -i, est. value is shown on the note in this currency.
 cPaymType = "Gift"                 # Custom Payment Type: If script is invoked with -i, this is shown on the receipt.
 cPaymId = "Happy b-day buddy!"     # Custom Payment ID: If script is invoked with -i, this is shown on the receipt.
 cAmountFiat = 0                    # Custom Fiat Amount Paid: If script is invoked with -i, this is shown on the receipt.
-#--| Testing |-------------------------------------------------------------------------------------------------------------------#
+
+#--| Testing |-----------------------------------------------------------------------------------------------------------------------#
 realizeTransaction = False # To do the thing, or not to do the thing.
 printNote = False          # Guess what it does?
 printReceipt = False       # But you can't guess this one!
 cleanUp = False            # Clean up so nothing is left on disk. Good luck recovering the seed after a printer malfunction!
-#--------------------------------------------------------------------------------------------------------------------------------#
+
+#------------------------------------------------------------------------------------------------------------------------------------#
 
 
 usage = "\nUsage: [chmod +x] ./iotATM.py [-i amountIota | -f paymentFilePath]" \
-"\n\nExamples:\n./iotATM.py -i 1337\n./iotATM.py -f payment.txt"
+"\n\nExamples:\n./iotATM.py -i 1337\n./iotATM.py -f payment.txt\n"
 
 IOTAnotePath = str(pathlib.Path(__file__).parent.absolute()) # Path to this script
 args = sys.argv
@@ -78,7 +83,7 @@ if args[1] == "-f": # If script is invoked with -f [path/to/file], payment info 
             currency = re.split(': ',payment[1].rstrip())[1]        # Three letter currency code supported by CoinGecko.
             amountFiat = int(re.split(': ',payment[2].rstrip())[1]) # Paid amount of said currency.
             paymentId = re.split(': ',payment[3].rstrip())[1]       # Just for the receipt.
-            argFiat = True
+            convertFromFiat = True
         except:
             print("PaymentFile parse error! Check example file!")
             sys.exit(1)
@@ -91,7 +96,7 @@ elif args[1] == "-i": # If script is invoked with -i [integer], payment info wil
     except:
         print("iota amount must be an integer!")
         sys.exit(1)
-    argFiat = False
+    convertFromFiat = False
     paymentType = cPaymType
     amountFiat = cAmountFiat
     paymentId = cPaymId
@@ -113,8 +118,6 @@ def getMiotaRate(currency):
     except (ConnectionError, Timeout, TooManyRedirects) as e:
         print(e)
     return miotaRate
-
-miotaRate = getMiotaRate(currency)
 
 def getCurrentValue(amountIota, miotaRate, valueDecimals):
     iotaRate = float(miotaRate / 1000000)
@@ -150,10 +153,12 @@ def createQR(char, font, fontSize, Hpos, Vpos, lineSpacing, charSpacing, data, e
         Vpos -= lineSpacing
     return qrScript
 
-if (argFiat):
+miotaRate = getMiotaRate(currency)
+
+if (convertFromFiat):
     amountIota = convertFiatToIota(amountFiat, miotaRate)
 
-if (argFiat) and ((amountFiat < minFiat) or (amountFiat > maxFiat)):
+if (convertFromFiat) and ((amountFiat < minFiat) or (amountFiat > maxFiat)):
      print("Fiat amount must be between " + currency + str(minFiat) + " and " + currency + str(maxFiat) + ".")
      sys.exit(1)
 
