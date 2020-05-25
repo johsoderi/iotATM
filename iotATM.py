@@ -16,10 +16,6 @@ from requests import Request, Session
 from requests.exceptions import ConnectionError, Timeout, TooManyRedirects
 
 #--| $$$ Settings |--------------------------------------------------------------------------------------------------------------#
-cCurr = "USD"                   # Custom Currency: If script is invoked with -i, est. value is shown on the note in this currency.
-cPaymType = "Gift"              # Custom Payment Type: If script is invoked with -i, this is shown on the receipt.
-cPaymId = "Happy b-day buddy!"  # Custom Payment ID: If script is invoked with -i, this is shown on the receipt.
-cAmountFiat = 0                 # Custom Fiat Amount Paid: If script is invoked with -i, this is shown on the receipt.
 iotATMfee = 0.5                 # (%) Percentage subtracted from fiat amount before conversion to iota.
 minFiat = 1                     # The minimum amount of fiat currency accepted.
 maxFiat = 100                   # The maximum amount of fiat currency accepted.
@@ -34,6 +30,12 @@ showFiatValue = True       # Shows "Currently valued at ~ <CUR><amount>" below t
 serialHashLength = 27      # Length of the sha224 hash in the serial number. Note: The hash does not add any level of security.
 serialPos = "180 0"        # Position of serial number, from bottomleft corner. "X Y".
 wordLengths = [3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 8, 9] # Word length pool for randomizing RX Seed. Explained on line 174!
+#--| Receipt Design Settings |------------------------------------------------------------------------------------------------------#
+dateTimeFormat = "%-d %b %Y %H:%M" # See Python strftime reference: https://strftime.org/
+cCurr = "USD"                      # Custom Currency: If script is invoked with -i, est. value is shown on the note in this currency.
+cPaymType = "Gift"                 # Custom Payment Type: If script is invoked with -i, this is shown on the receipt.
+cPaymId = "Happy b-day buddy!"     # Custom Payment ID: If script is invoked with -i, this is shown on the receipt.
+cAmountFiat = 0                    # Custom Fiat Amount Paid: If script is invoked with -i, this is shown on the receipt.
 #--| Testing |-------------------------------------------------------------------------------------------------------------------#
 realizeTransaction = False # To do the thing, or not to do the thing.
 printNote = False          # Guess what it does?
@@ -127,7 +129,7 @@ def convertFiatToIota(amountFiat, miotaRate):
 def ts(type):
     "Timestamp function. Type: 'f'=full 'd'=date 't'=time"
     if type == 'f':
-        return datetime.now().strftime('%-d %b %Y %H:%M')
+        return datetime.now().strftime(dateTimeFormat)
     if type == 'd':
         return datetime.now().strftime('%Y%m%d')
     if type == 't':
