@@ -11,7 +11,7 @@ The script does the following, basically:
 - Transfers a given amount of iota tokens from the "bank" seed to the first address of the new seed, using Pyota.
 - Prints the note along with a receipt containing information about the transaction, link to the address in the tangle and a little graph.
 
-To set up a virtual environment for iotATM and install all the dependencies inside it, follow these steps:
+To set up a virtual environment for iotATM and install the dependencies inside it, follow these steps:
 1. ```$ git clone https://gitlab.com/johsoderi/iotatm.git``` Clone this repository.
 2. ```$ cd iotatm``` cd into the new directory.
 3. ```$ python3 -m venv iotATMvenv``` Create a virtual environment called 'iotATMvenv' (or whatever you like). A folder with the name is created.
