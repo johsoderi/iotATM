@@ -4,8 +4,8 @@
 #description: Prints an IOTAnote and makes a transaction to the first address of the new seed.
 #author:      johsoderi
 #date:        2020-05-21
-#usage:       [chmod u+x] ./iotATM.py <amount iota/fiat>
-#version:     2.0
+#usage:       [chmod +x] ./iotATM.py [-i amountIota | -f paymentFilePath]
+#version:     2.0.1
 
 import sys, os.path, re, random, pathlib, requests, json, iota, pyqrcode, hashlib
 from datetime import datetime
