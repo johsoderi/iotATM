@@ -46,7 +46,7 @@ I recommend you set up a virtual environment for iotATM and install the dependen
 
 7. Put a seed holding a few iota in txSeed.txt [^1]
 
-[^1]: Want to play around with iotATM/pyota, but don't have any iota tokens? Head on over to https://faucet.tanglebay.org/ and ask nicely (by pressing a button).
+[^1]: Want to play around with iotATM/pyota, but don't have any iota tokens? ~~Head on over to https://faucet.tanglebay.org/ and ask nicely (by pressing a button).~~ No longer working. Try the seed in the picture above. If it's emptied, send me an email (with an unused address from an IOTA seed you have access to ) at iotatm@qr.ax and I'll transfer a small sum when I get a chance.
 
 <br/>You can now call the script in two ways:
 
